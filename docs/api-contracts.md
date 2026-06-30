@@ -14,11 +14,26 @@ Roles: `trainee`, `volunteer`, `admin`
 - A fixed minimum booking notice period must be respected.
 - A booking is never confirmed if Google Calendar integration fails.
 
+## Authentication
+
+### GET `/auth/google`
+
+Starts Google Sign-In for trainees, volunteers and administrators.
+
+The application requests only basic identity permissions:
+`openid`, `profile` and `email`.
+
+This does not provide access to the user’s Google Calendar.
+
+### GET `/auth/google/callback`
+
+Completes Google Sign-In and creates or finds the application user.
+
 ## Users
 
 ### GET `/users/me`
 
-Returns the current user:
+Returns the authenticated user:
 
     {
       "id": 1,
@@ -27,15 +42,21 @@ Returns the current user:
       "role": "volunteer"
     }
 
-## Google Calendar
+## Google Calendar Integration
 
 ### GET `/calendar/authorize`
 
-Starts Google OAuth for a volunteer.
+Requests Google Calendar permission from an authenticated volunteer.
+
+Trainees and administrators do not grant Calendar access.
+
+### GET `/calendar/callback`
+
+Completes Calendar authorization for the volunteer.
 
 ### GET `/calendar/calendars`
 
-Returns calendars belonging to the connected Google account.
+Returns calendars belonging to the volunteer’s connected Google account.
 
 ### PUT `/calendar/selection`
 
@@ -49,9 +70,11 @@ Request:
 
 ### GET `/calendar/status`
 
-Returns whether Google is connected and which calendar is selected.
+Returns whether Calendar access is connected and which calendar is selected.
 
 Only events from the selected calendar are synchronized. Other calendars are not modified.
+
+When a booking is confirmed, the trainee’s Google email is added as an event attendee. Google sends the calendar invitation and Google Meet link.
 
 ## Slots
 
@@ -136,4 +159,6 @@ Returns all slots and their statuses.
 
 Cancels a slot so it cannot be booked.
 
-The backend also updates the corresponding event in the dedicated CYF Google Calendar. The admin does not manage Google accounts, OAuth connections or calendar synchronization.
+The backend also updates the corresponding event in the dedicated CYF Google Calendar.
+
+The admin does not manage Google accounts, OAuth connections or calendar synchronization.
